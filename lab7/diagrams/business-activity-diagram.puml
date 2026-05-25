@@ -1,0 +1,49 @@
+@startuml business-activity-diagram
+title Business Activity Diagram — Animal Presence Monitoring
+
+skinparam {
+  shadowing false
+  DefaultFontName Arial
+  DefaultFontSize 12
+  ActivityBackgroundColor #F0F4FF
+  ActivityBorderColor #555555
+  ActivityDiamondBackgroundColor #FFF9C4
+  ActivityDiamondBorderColor #888888
+  ArrowColor #444444
+  PartitionBackgroundColor #FAFAFA
+  PartitionBorderColor #AAAAAA
+  PartitionFontStyle Bold
+}
+
+|#E8F5E9| RFID Tag (Animal) |
+start
+:Emit RFID signal;
+
+|#E3F2FD| RFID Reader (Paddock) |
+:Detect signal;
+:Record (tagId, readerId, timestamp);
+
+|#F3E5F5| Wireless Network |
+:Transmit detection event;
+
+|#FFF9C4| Central Server |
+:Receive event;
+:Resolve animal from tagId;
+:Resolve paddock from readerId;
+
+fork
+  :Update real-time animal position;
+fork again
+  :Store location record in database;
+end fork
+
+if (End of week?) then (yes)
+  :Archive weekly movement history;
+endif
+
+if (Midnight — last day of month?) then (yes)
+  :Trigger monthly summary generation;
+endif
+
+stop
+@enduml

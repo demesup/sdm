@@ -1,0 +1,71 @@
+@startuml sequence-sell-ticket
+title Sequence Diagram — Sell Ticket
+
+skinparam {
+  shadowing false
+  DefaultFontName Arial
+  DefaultFontSize 12
+  SequenceParticipantBorderColor #555555
+  SequenceParticipantBackgroundColor #F0F4FF
+  SequenceActorBorderColor #444444
+  SequenceActorBackgroundColor #FFFFFF
+  SequenceArrowColor #444444
+  SequenceGroupBackgroundColor #FFFDE7
+  SequenceGroupBorderColor #888888
+  NoteBackgroundColor #F3E5F5
+  NoteBorderColor #AAAAAA
+  SequenceDividerBackgroundColor #EEEEEE
+}
+
+actor       "Cashier"          as Cashier
+boundary    "TicketSaleUI"     as UI     #E8F5E9
+control     "TicketController" as TC     #E3F2FD
+control     "PriceCalculator"  as PC     #E3F2FD
+entity      "Ticket"           as T      #FFF9C4
+control     "PaymentProcessor" as PP     #E3F2FD
+entity      "TicketRepository" as TR     #FFF9C4
+boundary    "TicketPrinter"    as TP     #E8F5E9
+
+== Enter Visitor Details ==
+
+Cashier ->  UI : enterVisitorDetails(visitorType, groupSize)
+UI      ->  TC : createSale(visitorType, groupSize)
+
+== Select Ticket Options ==
+
+Cashier ->  UI : selectTicketOptions(reptilarium, aquarium)
+UI      ->  TC : setTicketOptions(reptilarium, aquarium)
+TC      ->  T  ** : new Ticket(visitorType, groupSize, reptilarium, aquarium)
+
+== Compute Price ==
+
+Cashier ->  UI : requestPrice()
+UI      ->  TC : computeTotalPrice()
+TC      ->  PC : calculate(ticket)
+PC      --> TC : totalPrice
+TC      ->  T  : setPrice(totalPrice)
+TC      --> UI : totalPrice
+UI      --> Cashier : display totalPrice
+
+== Payment ==
+
+Cashier ->  UI : selectPaymentMethod(method)
+UI      ->  TC : setPaymentMethod(method)
+TC      ->  T  : setPaymentMethod(method)
+
+Cashier ->  UI : confirmPayment(amountTendered)
+UI      ->  TC : processPayment(amountTendered)
+TC      ->  PP : process(method, totalPrice, amountTendered)
+
+alt Payment Successful
+  PP      --> TC : confirmed
+  TC      ->  TR : save(ticket)
+  TC      ->  TP : print(ticket)
+  TP      --> Cashier : printed ticket
+  TC      --> UI : saleComplete()
+else Payment Failed
+  PP      --> TC : failed(reason)
+  TC      --> UI : paymentFailed(reason)
+  UI      --> Cashier : display error — ask to retry
+end
+@enduml

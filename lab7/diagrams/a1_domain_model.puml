@@ -1,0 +1,70 @@
+@startuml
+title Zoo Management System — Business Domain Model
+
+class Zoo {
+  name
+  address
+}
+
+class Zone {
+  name
+  originRegion
+}
+
+class Paddock {
+  id
+  size
+  type
+}
+
+class Animal {
+  id
+  name
+  age
+  status
+}
+
+class Species {
+  name
+  diet
+  waterRequirement
+}
+
+class RFIDTag {
+  tagId
+}
+
+class RFIDReader {
+  readerId
+  location
+}
+
+class Ticket {
+  id
+  date
+  price
+  paymentMethod
+}
+
+class Visitor {
+  type
+  groupSize
+}
+
+class MonthlyReport {
+  month
+  year
+  totalTickets
+  totalRevenue
+}
+
+Zoo "1" *-- "many" Zone
+Zone "1" *-- "many" Paddock
+Paddock "1" o-- "many" Animal
+Animal "many" -- "1" Species
+Animal "1" -- "1" RFIDTag
+Paddock "1" -- "many" RFIDReader
+Ticket "many" -- "1" Visitor
+Zoo "1" -- "many" Ticket
+Zoo "1" -- "many" MonthlyReport
+@enduml

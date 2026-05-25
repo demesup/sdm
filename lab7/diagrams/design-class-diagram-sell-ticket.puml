@@ -1,0 +1,116 @@
+@startuml design-class-diagram-sell-ticket
+title Design Class Diagram — Sell Ticket
+
+skinparam {
+  shadowing false
+  DefaultFontName Arial
+  DefaultFontSize 12
+  ClassBorderColor #555555
+  ArrowColor #444444
+  NoteBackgroundColor #FFFDE7
+  NoteBorderColor #AAAAAA
+}
+
+skinparam class {
+  BackgroundColor<<boundary>> #E8F5E9
+  HeaderBackgroundColor<<boundary>> #A5D6A7
+  BackgroundColor<<control>> #E3F2FD
+  HeaderBackgroundColor<<control>> #90CAF9
+  BackgroundColor<<entity>> #FFF9C4
+  HeaderBackgroundColor<<entity>> #FFF176
+  BackgroundColor<<value>> #F8F8F8
+  HeaderBackgroundColor<<value>> #DDDDDD
+}
+
+enum VisitorType {
+  STANDARD
+  STUDENT
+  SOLDIER
+  RETIREE
+}
+
+enum PaymentMethod {
+  CASH
+  CREDIT_CARD
+}
+
+class TicketSaleUI <<boundary>> {
+  +enterVisitorDetails(type: VisitorType, groupSize: int)
+  +selectTicketOptions(reptilarium: bool, aquarium: bool)
+  +requestPrice()
+  +selectPaymentMethod(method: PaymentMethod)
+  +confirmPayment(amount: Money)
+  +displayPrice(price: Money)
+  +displayError(msg: String)
+}
+
+class TicketController <<control>> {
+  -currentTicket : Ticket
+  +createSale(type: VisitorType, groupSize: int)
+  +setTicketOptions(reptilarium: bool, aquarium: bool)
+  +computeTotalPrice() : Money
+  +setPaymentMethod(method: PaymentMethod)
+  +processPayment(amount: Money) : boolean
+}
+
+class PriceCalculator <<control>> {
+  -basePrice : Money
+  -reptilariumAddon : Money
+  -aquariumAddon : Money
+  -studentDiscount : float
+  -soldierDiscount : float
+  -retireeDiscount : float
+  -groupDiscount : float
+  -groupThreshold : int
+  +calculate(ticket: Ticket) : Money
+}
+
+class PaymentProcessor <<control>> {
+  +process(method: PaymentMethod, price: Money, tendered: Money) : boolean
+}
+
+class Ticket <<entity>> {
+  -id : String
+  -date : Date
+  -visitorType : VisitorType
+  -groupSize : int
+  -includesReptilarium : boolean
+  -includesAquarium : boolean
+  -totalPrice : Money
+  -paymentMethod : PaymentMethod
+  +setPrice(price: Money)
+  +setPaymentMethod(method: PaymentMethod)
+  +getId() : String
+  +getDate() : Date
+}
+
+class TicketRepository <<entity>> {
+  +save(ticket: Ticket)
+  +findById(id: String) : Ticket
+  +findByDateRange(from: Date, to: Date) : List<Ticket>
+  +countByMonth(month: int, year: int) : int
+}
+
+class TicketPrinter <<boundary>> {
+  +print(ticket: Ticket)
+}
+
+class Money <<value>> {
+  -amount : BigDecimal
+  -currency : String
+  +add(other: Money) : Money
+  +subtract(other: Money) : Money
+  +multiply(factor: float) : Money
+}
+
+TicketSaleUI     -->  TicketController  : uses
+TicketController -->  PriceCalculator   : uses
+TicketController -->  PaymentProcessor  : uses
+TicketController -->  TicketRepository  : uses
+TicketController -->  TicketPrinter     : uses
+TicketController "1" --> "1" Ticket     : manages
+Ticket           -->  VisitorType
+Ticket           -->  PaymentMethod
+Ticket           -->  Money
+PriceCalculator  -->  Money
+@enduml

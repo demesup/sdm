@@ -1,0 +1,72 @@
+@startuml business-use-case-diagram
+title Business Use Case Diagram — Zoo Management System
+
+skinparam {
+  shadowing false
+  DefaultFontName Arial
+  DefaultFontSize 12
+  ActorBorderColor #444444
+  ActorBackgroundColor #FFFFFF
+  UsecaseBorderColor #555555
+  UsecaseBackgroundColor #F0F4FF
+  ArrowColor #444444
+  PackageBorderColor #AAAAAA
+  PackageBackgroundColor #FAFAFA
+}
+
+left to right direction
+
+actor Cashier                          #E8F5E9
+actor Visitor                          #E8F5E9
+actor "Zoo Administrator"  as Admin    #E3F2FD
+actor "Animal Keeper"      as Keeper   #E3F2FD
+actor Veterinarian                     #E3F2FD
+actor "Zoo Director"       as Director #FFF9C4
+actor "RFID System"        as RFID     #F3E5F5
+
+rectangle "Zoo Management System" {
+
+  package "Ticketing" {
+    usecase "Sell Ticket"        as UC1
+    usecase "Apply Discount"     as UC1a
+    usecase "Process Payment"    as UC1b
+    usecase "Print Ticket"       as UC1c
+  }
+
+  package "Asset Management" {
+    usecase "Manage Park Assets"   as UC3
+    usecase "Relocate Animal"      as UC4
+    usecase "Record Birth / Death" as UC9
+    usecase "Compute Daily Costs"  as UC8
+  }
+
+  package "Monitoring & Reporting" {
+    usecase "Monitor Animal Presence"      as UC5
+    usecase "Query Location / History"     as UC7
+    usecase "Generate Monthly Summary"     as UC6
+  }
+}
+
+Cashier   --> UC1
+Visitor   --> UC1b
+UC1  ..>  UC1a : <<include>>
+UC1  ..>  UC1b : <<include>>
+UC1  ..>  UC1c : <<include>>
+
+Admin    --> UC3
+Admin    --> UC4
+Admin    --> UC9
+Admin    --> UC7
+UC3  ..>  UC4  : <<extend>>
+UC3  ..>  UC9  : <<extend>>
+UC3  ..>  UC8  : <<include>>
+
+Keeper       --> UC4
+Veterinarian --> UC4
+
+RFID    --> UC5
+UC5  ..>  UC7 : <<include>>
+
+Director --> UC6
+Director --> UC7
+@enduml

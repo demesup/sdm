@@ -1,0 +1,36 @@
+@startuml
+title Business Activity Diagram — Animal Presence Monitoring
+
+|RFID Tag (Animal)|
+start
+:Emit RFID signal periodically;
+
+|RFID Reader (Paddock)|
+:Detect RFID signal;
+:Record tag ID + timestamp + reader location;
+
+|Wireless Network|
+:Transmit detection event to central server;
+
+|Central Server|
+:Receive detection event;
+:Identify animal from tag ID;
+:Determine paddock from reader ID;
+:Store location record in database;
+
+fork
+  :Update real-time animal position view;
+fork again
+  if (End of week?) then (yes)
+    :Archive movement history;
+  else (no)
+  endif
+end fork
+
+if (Midnight, last day of month?) then (yes)
+  :Include in Monthly Summary;
+else (no)
+endif
+
+stop
+@enduml

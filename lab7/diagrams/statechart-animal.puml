@@ -1,0 +1,59 @@
+@startuml statechart-animal
+title Statechart Diagram — Animal
+
+skinparam {
+  shadowing false
+  DefaultFontName Arial
+  DefaultFontSize 12
+  StateBackgroundColor #F0F4FF
+  StateBorderColor #555555
+  ArrowColor #444444
+  NoteBackgroundColor #FFFDE7
+  NoteBorderColor #AAAAAA
+}
+
+[*] --> InPaddock : registered / assignDefaultPaddock()
+
+state InPaddock #E3F2FD {
+  [*]     --> Active
+  Active  --> Resting : fatigueDetected
+  Resting --> Active  : movementDetected
+}
+
+state InTransit  #E8F5E9
+state UnderCare  #FFF9C4
+state Quarantine #FFEBEE
+state Dead       #EEEEEE
+
+InPaddock  --> InTransit  : relocationOrdered [paddockCompatible]\n/ beginRelocation()
+InTransit  --> InPaddock  : relocationComplete\n/ updateLocation(), recordRelocationEvent()
+InTransit  --> UnderCare  : healthIssueDetected\n/ notifyVeterinarian()
+
+InPaddock  --> UnderCare  : healthIssueDetected\n/ notifyVeterinarian()
+UnderCare  --> InPaddock  : treatmentComplete\n/ updateStatus()
+UnderCare  --> Quarantine : infectiousDiseaseConfirmed\n/ isolate()
+
+InPaddock  --> Quarantine : diseaseDetected\n/ isolate()
+Quarantine --> InPaddock  : quarantineLifted\n/ updateStatus(), restorePaddock()
+
+InPaddock  --> Dead : animalDied\n/ recordDeath(), updateInventory(), recomputeDailyCosts()
+UnderCare  --> Dead : animalDied\n/ recordDeath(), updateInventory()
+Quarantine --> Dead : animalDied\n/ recordDeath(), updateInventory()
+
+Dead --> [*]
+
+note right of InTransit
+  Temporary state during physical move.
+  RFID may report corridor readers.
+end note
+
+note right of Quarantine
+  Isolated from zoo population.
+  RFID monitoring intensified.
+end note
+
+note right of Dead
+  Terminal state. Record preserved
+  for historical reporting.
+end note
+@enduml

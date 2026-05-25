@@ -1,0 +1,27 @@
+@startuml
+title Business Interaction Diagram — Animal Presence Monitoring
+
+participant "RFID Tag\n(on Animal)" as Tag
+participant "RFID Reader\n(in Paddock)" as Reader
+participant "Wireless\nNetwork" as Net
+participant "Central\nServer" as Server
+participant "Database" as DB
+participant "Zoo Administrator" as Admin
+
+loop every predefined interval
+  Tag -> Reader : emit signal (tagId)
+  Reader -> Net  : send event (tagId, readerId, timestamp)
+  Net  -> Server : forward event
+  Server -> DB   : store location (animalId, paddockId, timestamp)
+end
+
+Admin -> Server : query animal location (animalId)
+Server -> DB    : retrieve latest record
+DB     -> Server: location record
+Server -> Admin : display location
+
+Admin -> Server : query movement history (animalId, last 7 days)
+Server -> DB    : retrieve history records
+DB     -> Server: history list
+Server -> Admin : display movement history
+@enduml

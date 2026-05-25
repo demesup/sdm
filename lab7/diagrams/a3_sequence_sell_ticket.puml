@@ -1,0 +1,48 @@
+@startuml
+title Sequence Diagram — Sell Ticket
+
+actor Cashier
+participant "TicketSaleUI" as UI
+participant "TicketController" as TC
+participant "PriceCalculator" as PC
+participant "Ticket" as T
+participant "PaymentProcessor" as PP
+participant "TicketRepository" as TR
+participant "TicketPrinter" as TP
+
+Cashier -> UI : enterVisitorDetails(visitorType, groupSize)
+UI -> TC : createSale(visitorType, groupSize)
+TC -> TC : currentSale = new Sale(visitorType, groupSize)
+
+Cashier -> UI : selectTicketOptions(includeReptilarium, includeAquarium)
+UI -> TC : setTicketOptions(includeReptilarium, includeAquarium)
+TC -> T : new Ticket(visitorType, groupSize, includeReptilarium, includeAquarium)
+TC -> TC : currentTicket = ticket
+
+Cashier -> UI : requestPriceComputation()
+UI -> TC : computeTotalPrice()
+TC -> PC : calculate(currentTicket)
+PC --> TC : totalPrice
+TC -> T : setPrice(totalPrice)
+TC --> UI : totalPrice
+UI --> Cashier : display totalPrice
+
+Cashier -> UI : selectPaymentMethod(method)
+UI -> TC : setPaymentMethod(method)
+TC -> T : setPaymentMethod(method)
+
+Cashier -> UI : confirmPayment(amountTendered)
+UI -> TC : processPayment(amountTendered)
+TC -> PP : process(method, totalPrice, amountTendered)
+PP --> TC : paymentConfirmation
+
+alt payment successful
+  TC -> TR : save(currentTicket)
+  TC -> TP : print(currentTicket)
+  TP --> Cashier : printed ticket
+  TC --> UI : saleComplete
+else payment failed
+  TC --> UI : paymentFailed(reason)
+  UI --> Cashier : display error, ask to retry
+end
+@enduml

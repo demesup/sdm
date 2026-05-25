@@ -1,0 +1,46 @@
+@startuml
+title Zoo Management System — Business Use Case Diagram
+
+left to right direction
+
+actor Cashier
+actor Visitor
+actor "Zoo Administrator" as Admin
+actor "Animal Keeper" as Keeper
+actor "RFID System" as RFID
+actor "Zoo Director" as Director
+actor Veterinarian
+
+rectangle Zoo {
+  usecase "Sell Ticket" as UC1
+  usecase "Pay for Ticket" as UC2
+  usecase "Manage Park Assets" as UC3
+  usecase "Relocate Animal" as UC4
+  usecase "Monitor Animal Presence" as UC5
+  usecase "Generate Monthly Summary" as UC6
+  usecase "Query Animal Location / History" as UC7
+  usecase "Compute Daily Running Costs" as UC8
+  usecase "Record Animal Birth / Death" as UC9
+}
+
+Cashier --> UC1
+Visitor --> UC2
+UC1 ..> UC2 : <<include>>
+
+Admin --> UC3
+Admin --> UC4
+Admin --> UC7
+Admin --> UC9
+UC3 ..> UC4 : <<extend>>
+UC3 ..> UC8 : <<include>>
+UC3 ..> UC9 : <<extend>>
+
+RFID --> UC5
+UC5 ..> UC7 : <<include>>
+
+Director --> UC6
+Director --> UC7
+
+Keeper --> UC4
+Veterinarian --> UC4
+@enduml

@@ -1,0 +1,98 @@
+@startuml
+title Design Class Diagram — Sell Ticket
+
+enum VisitorType {
+  STANDARD
+  STUDENT
+  SOLDIER
+  RETIREE
+}
+
+enum PaymentMethod {
+  CASH
+  CREDIT_CARD
+}
+
+class TicketSaleUI {
+  +enterVisitorDetails(type, groupSize)
+  +selectTicketOptions(reptilarium, aquarium)
+  +requestPriceComputation()
+  +selectPaymentMethod(method)
+  +confirmPayment(amount)
+  +displayPrice(price)
+  +displayError(msg)
+}
+
+class TicketController {
+  -currentTicket: Ticket
+  +createSale(type: VisitorType, groupSize: int)
+  +setTicketOptions(reptilarium: bool, aquarium: bool)
+  +computeTotalPrice(): Money
+  +setPaymentMethod(method: PaymentMethod)
+  +processPayment(amount: Money): boolean
+}
+
+class Ticket {
+  -id: String
+  -date: Date
+  -visitorType: VisitorType
+  -groupSize: int
+  -includesReptilarium: boolean
+  -includesAquarium: boolean
+  -totalPrice: Money
+  -paymentMethod: PaymentMethod
+  +setPrice(price: Money)
+  +setPaymentMethod(method: PaymentMethod)
+  +getId(): String
+  +getDate(): Date
+}
+
+class PriceCalculator {
+  -basePrice: Money
+  -reptilariumAddonPrice: Money
+  -aquariumAddonPrice: Money
+  -studentDiscount: float
+  -soldierDiscount: float
+  -retireeDiscount: float
+  -groupDiscount: float
+  -groupThreshold: int
+  +calculate(ticket: Ticket): Money
+  -applyDiscount(base: Money, type: VisitorType, size: int): Money
+}
+
+class PaymentProcessor {
+  +process(method: PaymentMethod, price: Money, tendered: Money): boolean
+  -processCash(price: Money, tendered: Money): boolean
+  -processCreditCard(price: Money): boolean
+}
+
+class TicketRepository {
+  +save(ticket: Ticket)
+  +findById(id: String): Ticket
+  +findByDateRange(from: Date, to: Date): List<Ticket>
+  +countByMonth(month: int, year: int): int
+}
+
+class TicketPrinter {
+  +print(ticket: Ticket)
+}
+
+class Money {
+  -amount: BigDecimal
+  -currency: String
+  +add(other: Money): Money
+  +subtract(other: Money): Money
+  +multiply(factor: float): Money
+}
+
+TicketSaleUI --> TicketController
+TicketController --> PriceCalculator
+TicketController --> PaymentProcessor
+TicketController --> TicketRepository
+TicketController --> TicketPrinter
+TicketController "1" --> "1" Ticket
+Ticket --> VisitorType
+Ticket --> PaymentMethod
+Ticket --> Money
+PriceCalculator --> Money
+@enduml

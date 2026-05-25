@@ -1,0 +1,78 @@
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontSize': '14px',
+    'primaryColor': '#EEF2FF',
+    'primaryBorderColor': '#5A67D8',
+    'secondaryColor': '#F0FFF4',
+    'lineColor': '#555555',
+    'edgeLabelBackground': '#FFFFFF'
+  }
+}}%%
+flowchart LR
+    classDef actor  fill:#FFFFFF,stroke:#444444,color:#111111,rx:4,ry:4
+    classDef system fill:#EEF2FF,stroke:#5A67D8,color:#111111,rx:20,ry:20
+
+    %% ── Actors (left column) ──────────────────────────────────────────────
+    Cashier(["👤 Cashier"]):::actor
+    Admin(["👤 Zoo Administrator"]):::actor
+    RFID(["⚙ RFID System"]):::actor
+    Visitor(["👤 Visitor"]):::actor
+    Keeper(["👤 Animal Keeper"]):::actor
+    Vet(["👤 Veterinarian"]):::actor
+    Director(["👤 Zoo Director"]):::actor
+
+    %% ── System boundary ───────────────────────────────────────────────────
+    subgraph SYS ["Zoo Management System"]
+
+        %% Column 1
+        subgraph T ["🎟  Ticketing"]
+            direction TB
+            UC1(["Sell Ticket"]):::system
+            UC1a(["Apply Discount"]):::system
+            UC1b(["Process Payment"]):::system
+            UC1c(["Print Ticket"]):::system
+        end
+
+        %% Column 2
+        subgraph A ["🦁  Asset Management"]
+            direction TB
+            UC3(["Manage Park Assets"]):::system
+            UC4(["Relocate Animal"]):::system
+            UC8(["Compute Daily Costs"]):::system
+            UC9(["Record Birth / Death"]):::system
+        end
+
+        %% Column 3
+        subgraph M ["📊  Monitoring & Reporting"]
+            direction TB
+            UC5(["Monitor Animal Presence"]):::system
+            UC6(["Generate Monthly Summary"]):::system
+            UC7(["Query Location / History"]):::system
+        end
+
+    end
+
+    %% ── Ticketing relations ───────────────────────────────────────────────
+    Cashier  -->  UC1
+    Visitor  -->  UC1b
+    UC1 -. "«include»" .-> UC1a
+    UC1 -. "«include»" .-> UC1b
+    UC1 -. "«include»" .-> UC1c
+
+    %% ── Asset Management relations ────────────────────────────────────────
+    Admin    -->  UC3
+    Admin    -->  UC4
+    Admin    -->  UC9
+    Admin    -->  UC7
+    UC3 -. "«extend»"  .-> UC4
+    UC3 -. "«extend»"  .-> UC9
+    UC3 -. "«include»" .-> UC8
+    Keeper   -->  UC4
+    Vet      -->  UC4
+
+    %% ── Monitoring & Reporting relations ──────────────────────────────────
+    RFID     -->  UC5
+    UC5 -. "«include»" .-> UC7
+    Director -->  UC6
+    Director -->  UC7

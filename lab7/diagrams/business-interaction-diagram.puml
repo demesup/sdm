@@ -1,0 +1,57 @@
+@startuml business-interaction-diagram
+title Business Interaction Diagram — Animal Presence Monitoring
+
+skinparam {
+  shadowing false
+  DefaultFontName Arial
+  DefaultFontSize 12
+  SequenceParticipantBorderColor #555555
+  SequenceParticipantBackgroundColor #F0F4FF
+  SequenceActorBorderColor #444444
+  SequenceActorBackgroundColor #FFFFFF
+  SequenceArrowColor #444444
+  SequenceGroupBackgroundColor #FFFDE7
+  SequenceGroupBorderColor #AAAAAA
+  NoteBackgroundColor #F3E5F5
+  NoteBorderColor #AAAAAA
+  SequenceDividerBackgroundColor #EEEEEE
+}
+
+participant "RFID Tag\n(on Animal)"    as Tag    #E8F5E9
+participant "RFID Reader\n(in Paddock)" as Reader #E3F2FD
+participant "Wireless\nNetwork"        as Net    #F3E5F5
+participant "Central\nServer"          as Server #FFF9C4
+database    "Database"                 as DB     #FAFAFA
+actor       "Zoo Administrator"        as Admin
+
+== Periodic Detection ==
+
+loop every predefined interval
+  Tag    ->  Reader : emit signal (tagId)
+  Reader ->  Net    : event (tagId, readerId, timestamp)
+  Net    ->  Server : forward event
+  Server ->  DB     : INSERT location (animalId, paddockId, timestamp)
+end
+
+== Real-Time Location Query ==
+
+Admin  ->  Server : queryLocation(animalId)
+Server ->  DB     : SELECT latest WHERE animalId
+DB     --> Server : location record
+Server --> Admin  : display current location
+
+== Movement History Query ==
+
+Admin  ->  Server : queryHistory(animalId, last 7 days)
+Server ->  DB     : SELECT records WHERE animalId AND date >= now-7d
+DB     --> Server : list of records
+Server --> Admin  : display movement history
+
+== Monthly Summary (automated) ==
+
+note over Server, DB
+  At midnight on the last day of each month,
+  the server aggregates all location records
+  and includes them in the Monthly Report.
+end note
+@enduml

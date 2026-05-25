@@ -1,0 +1,100 @@
+@startuml business-domain-model
+title Business Domain Model — Zoo Management System
+
+skinparam {
+  shadowing false
+  DefaultFontName Arial
+  DefaultFontSize 12
+  ClassBackgroundColor #F8F8F8
+  ClassBorderColor #555555
+  ClassHeaderBackgroundColor #DDEEFF
+  ArrowColor #444444
+  NoteBackgroundColor #FFFDE7
+  NoteBorderColor #AAAAAA
+  Linetype ortho
+}
+
+class Zoo {
+  name : String
+  address : String
+}
+
+class Zone {
+  name : String
+  originRegion : String
+}
+
+class Paddock {
+  id : String
+  size : float
+  type : PaddockType
+}
+
+class Animal {
+  id : String
+  name : String
+  age : int
+  status : AnimalStatus
+}
+
+class Species {
+  name : String
+  diet : String
+  dailyWaterLitres : float
+  dailyFoodKg : float
+}
+
+class RFIDTag {
+  tagId : String
+}
+
+class RFIDReader {
+  readerId : String
+  location : String
+}
+
+class LocationRecord {
+  timestamp : DateTime
+  paddockId : String
+}
+
+class Ticket {
+  id : String
+  date : Date
+  price : Money
+  paymentMethod : PaymentMethod
+  includesReptilarium : boolean
+  includesAquarium : boolean
+}
+
+class Visitor {
+  type : VisitorType
+  groupSize : int
+}
+
+class RelocationEvent {
+  date : DateTime
+  fromPaddockId : String
+  toPaddockId : String
+  reason : String
+}
+
+class MonthlyReport {
+  month : int
+  year : int
+  totalTicketsSold : int
+  totalRevenue : Money
+}
+
+Zoo          "1"    *--  "1..*" Zone
+Zone         "1"    *--  "1..*" Paddock
+Paddock      "1"    o--  "0..*" Animal
+Animal       "0..*" --   "1"   Species
+Animal       "1"    --   "1"   RFIDTag
+Animal       "1"    --   "0..*" LocationRecord
+Animal       "1"    --   "0..*" RelocationEvent
+Paddock      "1"    --   "1..*" RFIDReader
+Ticket       "0..*" --   "1"   Visitor
+Zoo          "1"    --   "0..*" Ticket
+Zoo          "1"    --   "0..*" MonthlyReport
+@enduml

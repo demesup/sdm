@@ -1,0 +1,39 @@
+@startuml
+title Statechart Diagram — Animal
+
+[*] --> InPaddock : registered / assignDefaultPaddock()
+
+state InPaddock {
+  [*] --> Active
+  Active --> Resting : fatigueDetected
+  Resting --> Active : movementDetected
+}
+
+InPaddock --> InTransit    : relocationOrdered [paddockCompatible] / beginRelocation()
+InTransit --> InPaddock    : relocationComplete / updateLocation(), recordRelocationEvent()
+InTransit --> UnderCare    : healthIssueDetected / notifyVeterinarian()
+
+InPaddock --> UnderCare    : healthIssueDetected / notifyVeterinarian()
+UnderCare --> InPaddock    : treatmentComplete / updateStatus()
+UnderCare --> Quarantine   : infectiousDiseaseConfirmed / isolate()
+
+InPaddock --> Quarantine   : diseaseDetected / isolate()
+Quarantine --> InPaddock   : quarantineLifted / updateStatus(), restorePaddock()
+
+InPaddock  --> Dead        : animalDied / recordDeath(), updateInventory(), recomputeDailyCosts()
+UnderCare  --> Dead        : animalDied / recordDeath(), updateInventory()
+Quarantine --> Dead        : animalDied / recordDeath(), updateInventory()
+
+Dead --> [*]
+
+note right of InTransit
+  Temporary state during
+  physical relocation between paddocks.
+  RFID may show corridor readers.
+end note
+
+note right of Quarantine
+  Animal isolated from others.
+  RFID monitoring intensified.
+end note
+@enduml
